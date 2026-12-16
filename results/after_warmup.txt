@@ -1,0 +1,47 @@
+Limit  (cost=1499.90..1499.91 rows=5 width=91) (actual time=6.232..6.237 rows=5 loops=1)
+  Buffers: shared hit=337 read=3
+  ->  Sort  (cost=1499.90..1500.80 rows=360 width=91) (actual time=6.231..6.235 rows=5 loops=1)
+        Sort Key: (sum(p.amount)) DESC, b.property_id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=337 read=3
+        ->  Nested Loop  (cost=1476.21..1493.92 rows=360 width=91) (actual time=5.888..6.173 rows=324 loops=1)
+              Buffers: shared hit=337 read=3
+              ->  Hash Join  (cost=1476.07..1485.12 rows=360 width=77) (actual time=5.874..6.001 rows=324 loops=1)
+                    Hash Cond: (b.property_id = u.property_id)
+                    Buffers: shared hit=331 read=3
+                    ->  HashAggregate  (cost=1463.97..1468.47 rows=360 width=44) (actual time=5.800..5.860 rows=324 loops=1)
+                          Group Key: b.property_id
+                          Batches: 1  Memory Usage: 157kB
+                          Buffers: shared hit=327 read=3
+                          ->  Hash Join  (cost=483.74..1457.87 rows=813 width=9) (actual time=4.936..5.634 rows=810 loops=1)
+                                Hash Cond: (b.booking_id = p.booking_id)
+                                Buffers: shared hit=327 read=3
+                                ->  Seq Scan on booking b  (cost=0.00..750.00 rows=43200 width=8) (actual time=0.004..2.552 rows=43200 loops=1)
+                                      Buffers: shared hit=318
+                                ->  Hash  (cost=473.58..473.58 rows=813 width=9) (actual time=0.167..0.169 rows=810 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 43kB
+                                      Buffers: shared hit=9 read=3
+                                      ->  Bitmap Heap Scan on payment p  (cost=12.63..473.58 rows=813 width=9) (actual time=0.037..0.107 rows=810 loops=1)
+                                            Recheck Cond: ((paid_on >= '2025-06-09'::date) AND (paid_on < '2025-06-16'::date))
+                                            Heap Blocks: exact=9
+                                            Buffers: shared hit=9 read=3
+                                            ->  Bitmap Index Scan on ix_payment_paid_on  (cost=0.00..12.42 rows=813 width=0) (actual time=0.031..0.031 rows=810 loops=1)
+                                                  Index Cond: ((paid_on >= '2025-06-09'::date) AND (paid_on < '2025-06-16'::date))
+                                                  Buffers: shared read=3
+                    ->  Hash  (cost=7.60..7.60 rows=360 width=37) (actual time=0.070..0.070 rows=360 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 34kB
+                          Buffers: shared hit=4
+                          ->  Seq Scan on property u  (cost=0.00..7.60 rows=360 width=37) (actual time=0.008..0.036 rows=360 loops=1)
+                                Buffers: shared hit=4
+              ->  Memoize  (cost=0.14..0.19 rows=1 width=22) (actual time=0.000..0.000 rows=1 loops=324)
+                    Cache Key: u.city_id
+                    Cache Mode: logical
+                    Hits: 321  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=6
+                    ->  Index Scan using city_pkey on city c  (cost=0.13..0.18 rows=1 width=22) (actual time=0.003..0.003 rows=1 loops=3)
+                          Index Cond: (city_id = u.city_id)
+                          Buffers: shared hit=6
+Planning:
+  Buffers: shared hit=29 read=1
+Planning Time: 0.502 ms
+Execution Time: 6.281 ms
