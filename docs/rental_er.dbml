@@ -1,0 +1,58 @@
+Table rental.city {
+  city_id integer [not null, pk]
+  city_name text [not null, unique]
+}
+
+Table rental.property_type {
+  type_id integer [not null, pk]
+  type_name text [not null, unique]
+}
+
+Table rental.owner {
+  owner_id integer [not null, pk]
+  full_name text [not null]
+  email text [not null, unique]
+}
+
+Table rental.property {
+  property_id integer [not null, pk]
+  city_id integer [not null]
+  type_id integer [not null]
+  owner_id integer [not null]
+  address_line text [not null]
+  indexes {
+    (city_id, address_line) [unique]
+  }
+}
+
+Table rental.tenant {
+  tenant_id integer [not null, pk]
+  full_name text [not null]
+  email text [not null, unique]
+}
+
+Table rental.booking {
+  booking_id integer [not null, pk]
+  property_id integer [not null]
+  tenant_id integer [not null]
+  check_in date [not null]
+  check_out date [not null]
+  agreed_amount numeric(12,2) [not null]
+}
+
+Table rental.payment {
+  booking_id integer [not null]
+  payment_no integer [not null]
+  paid_on date [not null]
+  amount numeric(12,2) [not null]
+  indexes {
+    (booking_id, payment_no) [pk]
+  }
+}
+
+Ref: rental.property.city_id > rental.city.city_id
+Ref: rental.property.type_id > rental.property_type.type_id
+Ref: rental.property.owner_id > rental.owner.owner_id
+Ref: rental.booking.property_id > rental.property.property_id
+Ref: rental.booking.tenant_id > rental.tenant.tenant_id
+Ref: rental.payment.booking_id > rental.booking.booking_id

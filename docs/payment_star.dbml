@@ -1,0 +1,35 @@
+Table mart.dim_date {
+  calendar_date date [not null, pk]
+  year_no integer [not null]
+  month_no integer [not null]
+  day_no integer [not null]
+}
+
+Table mart.dim_property {
+  property_id integer [not null, pk]
+  city_name text [not null]
+  address_line text [not null]
+  type_name text [not null]
+  owner_name text [not null]
+}
+
+Table mart.dim_tenant {
+  tenant_id integer [not null, pk]
+  full_name text [not null]
+}
+
+Table mart.fact_payment {
+  booking_id integer [not null]
+  payment_no integer [not null]
+  calendar_date date [not null]
+  property_id integer [not null]
+  tenant_id integer [not null]
+  amount numeric(12,2) [not null]
+  indexes {
+    (booking_id, payment_no) [pk]
+  }
+}
+
+Ref: mart.fact_payment.property_id > mart.dim_property.property_id
+Ref: mart.fact_payment.tenant_id > mart.dim_tenant.tenant_id
+Ref: mart.fact_payment.calendar_date > mart.dim_date.calendar_date
